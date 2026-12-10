@@ -2,10 +2,11 @@
 
 用旧 Android 手机做模块化机器人的唯一智能主控。先在 Webots 验证差速底盘，再评估 USB 执行模块和六自由度机械臂；不为了加功能而增加通用计算板。
 
-**当前状态：G0 文档基线，附回放控制台原型。** 本仓库现阶段有设计、验收文档和只读回放工具，没有 Android 应用、固件、可运行仿真、原理图或可采购物料清单。文档内的验收值是首轮仿真建议，不是实物性能。
+**当前状态：3D 相机闭环试跑，尚未完成 G1 或授权采购。** 已有物理模拟、相机策略和只读回放；没有 Android 应用、固件、原理图或可采购物料。文档内的验收值是首轮仿真建议，不是实物性能。
 
 | 从哪里开始 | 内容 |
 | --- | --- |
+| [3D 双画面回放](camera.html) · [相机闭环复跑](docs/simulation/camera-loop.md) | 真实物理模拟视频：车载输入、外部观察、动作和安全结果 |
 | [仿真控制台](index.html) · [回放格式](docs/simulation/replay-format.md) | 本地导入、看轨迹、事件、逐项验收；演示不算实测 |
 | [项目章程](PROJECT_CHARTER.md) · [工作交接](DOT_HANDOFF.md) | 范围、决策权、工作节奏 |
 | [系统架构](docs/architecture/system-overview.md) · [设计原则](docs/architecture/design-principles.md) | 手机、USB、执行板和动力边界 |
@@ -16,4 +17,4 @@
 
 首个后续交付：在负责人审核 G0 后，用一台无机械臂的虚拟底盘跑通直行、转向、障碍停车和失联停车，并提交可复跑数据。不以采购来验证原本能在仿真中发现的问题。
 
-打开本地 `index.html` 即可预览，不需要联网。也可运行 `python3 console/preview.py`，再打开 [Mac 本机预览](http://127.0.0.1:8783/)。自动判定回归：`node --test tests/replay.test.cjs`。暂未发布托管站，也未接 Webots 导出器。
+打开本地 `index.html` 即可预览，不需要联网。也可运行 `python3 console/preview.py`，再打开 [Mac 本机预览](http://127.0.0.1:8783/)。自动判定回归：`node --test tests/replay.test.cjs`。3D 回放请先生成本机数据，并通过预览服务打开。尚未发布托管站或接入 Webots 导出器。

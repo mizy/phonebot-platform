@@ -1,0 +1,7 @@
+.camera-room{display:grid;grid-template-columns:1fr 1.2fr;gap:14px}.camera-card{min-width:0;overflow:hidden;border-radius:15px;border:1px solid var(--line);background:var(--white)}
+.camera-caption{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:10px 15px}
+.camera-caption h2,.camera-result h2{font-size:16px;letter-spacing:-.02em}.camera-caption span,.action-strip>span,.intro-actions label{font-size:12px;color:var(--muted)}
+.camera-card video{display:block;width:100%;height:clamp(195px,31vw,455px);object-fit:contain;background:#1d231f}
+.camera-bar{display:grid;grid-template-columns:68px minmax(30px,1fr) auto 65px;align-items:center;gap:12px;padding:12px 0}.camera-bar input{width:100%;min-height:35px;margin:0;accent-color:var(--green)}#clock-text{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.action-strip{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.action-strip output{font-weight:700;color:var(--green);margin-right:14px}#camera-events{display:flex;gap:5px;flex-wrap:wrap}.camera-result{background:var(--white);border:1px solid var(--line);border-radius:13px;padding:14px 17px}.camera-result .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:17px;margin-top:6px}
+@media(max-width:700px){.camera-room{grid-template-columns:1fr}.camera-card video{height:225px}.camera-result .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.intro-actions select{max-width:130px}.camera-caption{padding:7px 11px}}

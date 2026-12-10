@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+webots/worlds/generated-*.wbt
+webots/worlds/.generated-*.wbproj
+.local/

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhoneBot · 3D 相机闭环</title>
+<link rel="stylesheet" href="console/style.css"><link rel="stylesheet" href="console/camera.css">
+<script defer src="console/camera.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap top-inner">
+<a class="wordmark" href="index.html"><span class="mark" aria-hidden="true">P</span> PhoneBot <small>LAB</small></a>
+<nav aria-label="项目导航"><a href="index.html">轨迹工作台</a><a href="https://github.com/mizy/phonebot-platform/blob/main/docs/simulation/camera-loop.md">相机验收 ↗</a></nav></div></header>
+<main class="wrap">
+<section class="intro">
+<div><p class="eyebrow">PHYSICS SIM / CAMERA-IN-THE-LOOP</p><h1>3D 相机闭环</h1><p>左边是控制器看到的画面，右边是物理引擎里的车。</p></div>
+<div class="intro-actions"><label for="case">试验工况</label><select id="case" aria-label="试验工况" disabled></select></div>
+</section>
+<p id="camera-notice" class="notice" role="status">正在读取本机仿真记录…</p>
+<section class="camera-room" aria-label="同步回放">
+<div class="camera-card"><div class="camera-caption"><h2>车载摄像头</h2><span>控制器输入</span></div><video id="input-video" muted playsinline preload="metadata" aria-label="车载摄像头回放"></video></div>
+<div class="camera-card"><div class="camera-caption"><h2>场景观察视角</h2><span>仅供验收，不给控制器</span></div><video id="world-video" muted playsinline preload="metadata" aria-label="3D 场景回放"></video></div>
+</section>
+<div class="camera-bar">
+<button type="button" class="play" id="camera-play" disabled>播放</button>
+<input type="range" min="0" max="1" step=".001" value="0" id="camera-seek" aria-label="同步播放进度" disabled>
+<output id="clock-text">0.00 s</output>
+<label class="sr" for="camera-speed">播放速度</label><select id="camera-speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+</div>
+<div class="action-strip"><span>当前动作</span><output id="action-text">—</output><span>车速</span><output id="camera-velocity">—</output><div id="camera-events"></div></div>
+<section class="camera-result"><h2 id="camera-title">单次验收</h2><p class="muted" id="camera-meta"></p><ul id="camera-metrics" class="metrics"></ul></section>
+<footer>PhoneBot Lab <span>这里回放物理仿真，不控制实机。单场景通过不授权采购。</span></footer>
+</main>
+</body></html>

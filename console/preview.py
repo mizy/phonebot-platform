@@ -1,13 +1,29 @@
-"""Serve only public-project preview assets, on local loopback."""
+"""Serve public-project assets and generated local footage only on loopback."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
 from pathlib import Path
+import re
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+RUNTIME = ROOT / ".local/camera-v1"
 PORT = 8783
-PUBLIC = {"/", "/index.html", "/console/style.css", "/console/replay.js", "/console/app.js",
-          "/README.md", "/docs/simulation/acceptance-criteria.md", "/docs/simulation/replay-format.md"}
-MIME = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".md": "text/markdown"}
+PUBLIC = {"/", "/index.html", "/camera.html", "/console/style.css", "/console/replay.js",
+          "/console/app.js", "/console/camera.js", "/console/camera.css", "/README.md",
+          "/docs/simulation/acceptance-criteria.md", "/docs/simulation/replay-format.md"}
+MIME = {".html":"text/html", ".js":"text/javascript", ".css":"text/css",
+        ".md":"text/markdown", ".json":"application/json", ".mp4":"video/mp4"}
+RUNS = dict([
+    ("nominal-16","连续弯 · 障碍停车"), ("primitives-16","基础动作 · 空场"),
+    ("dim-16","弱光 · 初始偏位"), ("low-grip-16","低抓地"),
+    ("video-loss-16","视频中断 · 16 ms"), ("video-loss-8","视频中断 · 8 ms"),
+    ("unmarked-16","无标记障碍 · 反例"),
+])
+
+
+def available_run(name):
+    folder = RUNTIME / name
+    return all((folder/f).is_file() for f in ("record.json", "camera.mp4", "overview.mp4"))
 
 
 class Preview(BaseHTTPRequestHandler):
@@ -18,26 +34,59 @@ class Preview(BaseHTTPRequestHandler):
         self.respond(False)
 
     def respond(self, body=True):
-        path = urlsplit(self.path).path
-        if self.headers.get("Host") != f"127.0.0.1:{PORT}" or path not in PUBLIC:
+        if self.headers.get("Host") != f"127.0.0.1:{PORT}":
             self.send_error(404)
             return
-        path = "/index.html" if path == "/" else path
-        file = ROOT / path.lstrip("/")
+        path = urlsplit(self.path).path
+        if path == "/camera-runs/catalog.json":
+            data=json.dumps([dict(id=k,title=v) for k,v in RUNS.items() if available_run(k)],ensure_ascii=False).encode()
+            self.send_blob(data, MIME[".json"],body)
+            return
+        if path in PUBLIC:
+            file=ROOT / (path if path!="/" else "/index.html").lstrip("/")
+        else:
+            match=re.fullmatch(r"/camera-runs/([a-z0-9-]+)/(record\.json|camera\.mp4|overview\.mp4)",path)
+            if not match or match[1] not in RUNS or not available_run(match[1]):
+                self.send_error(404)
+                return
+            file=RUNTIME / match[1] / match[2]
         if not file.resolve().is_relative_to(ROOT) or not file.is_file():
             self.send_error(404)
             return
-        data = file.read_bytes()
-        self.send_response(200)
-        self.send_header("Content-Type", MIME[file.suffix] + "; charset=utf-8")
-        self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_blob(file.read_bytes(),MIME[file.suffix],body)
+
+    def send_blob(self,data,kind,body):
+        whole=len(data)
+        state=200
+        header=None
+        if kind=="video/mp4" and self.headers.get("Range"):
+            m=re.fullmatch(r"bytes=(\d+)-(\d*)",self.headers["Range"])
+            if not m or int(m[1])>=whole:
+                self.send_response(416)
+                self.send_header("Content-Range",f"bytes */{whole}")
+                self.end_headers()
+                return
+            lo=int(m[1]);hi=min(int(m[2]),whole-1) if m[2] else whole-1
+            if lo>hi:
+                self.send_error(416)
+                return
+            data=data[lo:hi+1]
+            header=f"bytes {lo}-{hi}/{whole}"
+            state=206
+        self.send_response(state)
+        self.send_header("Content-Type",kind+("" if kind=="video/mp4" else "; charset=utf-8"))
+        self.send_header("Content-Length",str(len(data)))
+        if kind=="video/mp4":
+            self.send_header("Accept-Ranges","bytes")
+        if header:
+            self.send_header("Content-Range",header)
+        self.send_header("Cache-Control","no-store")
+        self.send_header("X-Content-Type-Options","nosniff")
         self.end_headers()
         if body:
             self.wfile.write(data)
 
 
-if __name__ == "__main__":
-    with ThreadingHTTPServer(("127.0.0.1", PORT), Preview) as srv:
+if __name__=="__main__":
+    with ThreadingHTTPServer(("127.0.0.1",PORT),Preview) as srv:
         srv.serve_forever()
