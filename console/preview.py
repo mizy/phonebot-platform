@@ -12,7 +12,16 @@ PUBLIC = {"/", "/index.html", "/camera.html", "/console/style.css", "/console/re
           "/console/app.js", "/console/camera.js", "/console/camera.css", "/README.md",
           "/docs/simulation/acceptance-criteria.md", "/docs/simulation/replay-format.md"}
 MIME = {".html":"text/html", ".js":"text/javascript", ".css":"text/css",
-        ".md":"text/markdown", ".json":"application/json", ".mp4":"video/mp4"}
+        ".md":"text/markdown", ".mjs":"text/javascript", ".png":"image/png",
+        ".step":"model/step", ".FCStd":"application/octet-stream", ".json":"application/json", ".mp4":"video/mp4"}
+PUBLIC.update({
+    "/console/assembly.mjs","/console/assembly.css","/console/vendor/mz-3d-viewer.mjs",
+    "/cad/assets/phonebot-chassis-review.step","/cad/assets/phonebot-chassis.json",
+    "/cad/assets/phonebot-chassis-checks.json","/cad/assets/phonebot-chassis.FCStd",
+    "/cad/assets/phonebot-chassis-views.png",
+})
+PUBLIC.update("/console/vendor/assets/"+p.name
+              for p in (ROOT/"console/vendor/assets").glob("*.worker-*.js"))
 RUNS = dict([
     ("nominal-16","连续弯 · 障碍停车"), ("primitives-16","基础动作 · 空场"),
     ("dim-16","弱光 · 初始偏位"), ("low-grip-16","低抓地"),
@@ -74,7 +83,7 @@ class Preview(BaseHTTPRequestHandler):
             header=f"bytes {lo}-{hi}/{whole}"
             state=206
         self.send_response(state)
-        self.send_header("Content-Type",kind+("" if kind=="video/mp4" else "; charset=utf-8"))
+        self.send_header("Content-Type",kind+("; charset=utf-8" if kind.startswith("text/") or kind=="application/json" else ""))
         self.send_header("Content-Length",str(len(data)))
         if kind=="video/mp4":
             self.send_header("Accept-Ranges","bytes")

@@ -6,6 +6,7 @@
 
 | 从哪里开始 | 内容 |
 | --- | --- |
+| [整车 3D 装配](camera.html#chassis-assembly) · [装配说明](cad/README.md) | 总装、爆炸图，电机与轮轴、手机固定和线束走向 |
 | [3D 双画面回放](camera.html) · [相机闭环复跑](docs/simulation/camera-loop.md) | 真实物理模拟视频：车载输入、外部观察、动作和安全结果 |
 | [仿真控制台](index.html) · [回放格式](docs/simulation/replay-format.md) | 本地导入、看轨迹、事件、逐项验收；演示不算实测 |
 | [项目章程](PROJECT_CHARTER.md) · [工作交接](DOT_HANDOFF.md) | 范围、决策权、工作节奏 |

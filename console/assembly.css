@@ -1,0 +1,43 @@
+.assembly{margin:35px 0 0;scroll-margin-top:16px}.assembly-intro{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:14px}.assembly-intro h2{font-size:clamp(25px,3vw,38px);line-height:1.12;letter-spacing:-.055em;margin-bottom:5px}.assembly-intro p:last-child,.assembly-caption{color:var(--muted);font-size:13px}.assembly-intro a{white-space:nowrap;color:var(--green);font-size:13px;font-weight:700}
+.assembly-grid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(235px,1fr);gap:14px}.assembly-stage,.assembly-guide{background:var(--white);border:1px solid var(--line);border-radius:15px;overflow:hidden;min-width:0}.assembly-tools{display:flex;gap:7px;padding:10px 12px}.assembly-tools [aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+.assembly-scene{position:relative;aspect-ratio:1.75;min-height:250px;background:#eef3eb;isolation:isolate}.assembly-scene canvas,.assembly-scene img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain}.assembly-scene canvas{touch-action:none}
+.assembly-nav{position:absolute;top:8px;right:10px;width:86px;height:86px;z-index:5}.assembly-nav svg,.assembly-nav canvas{width:100%;height:100%}.assembly-part{position:absolute;bottom:10px;left:10px;padding:4px 9px;background:#fffffaf0;border:1px solid #d6e1d8;border-radius:6px;font-size:12px;pointer-events:none;z-index:2}
+.assembly-caption{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;flex-wrap:wrap;font-size:11px}.assembly-guide{padding:14px}.assembly-guide h3{font-size:15px}.assembly-step-list{display:grid;gap:5px;margin:8px 0 9px}.assembly-step{display:grid;grid-template-columns:25px 1fr;gap:6px;text-align:left;background:transparent;border-color:transparent;border-bottom-color:#e8ece4;border-radius:0;line-height:1.4;padding:7px 5px}.assembly-step b{font:700 11px/1.65 ui-monospace,monospace;color:#507765}.assembly-step strong,.assembly-step small{display:block}.assembly-step strong{font-size:13px}.assembly-step small,.assembly-limits{font-size:12px;color:var(--muted)}.assembly-step[aria-pressed=true]{border-radius:7px;background:#e6eee1;border-color:#c9d8ca}.assembly-limits{margin:8px 0}.assembly-extra a{display:block;font-size:12px;margin-top:5px;color:var(--green)}
+@media(max-width:720px){.assembly-grid{grid-template-columns:1fr}.assembly{margin-top:24px}.assembly-intro{align-items:start}.assembly-scene{aspect-ratio:1.4;min-height:230px}.assembly-nav{transform:scale(.82);transform-origin:top right}.assembly-guide{padding:11px}.assembly-caption{font-size:10px}}
+
+/* Navigation and menu from the embedded viewer. */
+.navcube { position: relative; width: 108px; height: 108px; perspective: 500px; touch-action: none; cursor: grab; border-radius: 16px; }
+.navcube:active { cursor: grabbing; }
+.cube { pointer-events: none; position: absolute; width: 56px; height: 56px; top: 26px; left: 26px; transform-style: preserve-3d; }
+.cube-region { pointer-events: auto; position: absolute; top: 50%; left: 50%; display: grid; place-items: center; padding: 0; border: 0; background: #253934; color: #d1e5de; box-shadow: inset 0 0 0 .5px #ffffff2b; font-size: 11px; backface-visibility: hidden; -webkit-backface-visibility: hidden; touch-action: none; user-select: none; }
+.cube-region.edge-region { background: #435b53; }
+.cube-region.corner-region { background: #62776d; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.cube-region:hover, .cube-region:active { background: #8dcbb0; color: #142a22; }
+.axis-overlay { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.axis-edge { stroke-width: 1.7; stroke-linecap: round; }
+.axis-edge.axis-x, .axis-dot.axis-x { stroke: #ff8080; fill: #ff8080; }
+.axis-edge.axis-y, .axis-dot.axis-y { stroke: #8ee6a8; fill: #8ee6a8; }
+.axis-edge.axis-z, .axis-dot.axis-z { stroke: #7fb0ff; fill: #7fb0ff; }
+.axis-label { font-size: 9px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; }
+.axis-label.axis-x { fill: #ff8080; }
+.axis-label.axis-y { fill: #8ee6a8; }
+.axis-label.axis-z { fill: #7fb0ff; }
+.context-menu { position: fixed; z-index: 6; min-width: 212px; max-width: min(288px, calc(100vw - 16px)); padding: 6px; border-radius: 14px; display: grid; gap: 2px; font-size: 12px; }
+.context-menu-title { padding: 7px 10px 6px; color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.context-menu-item { display: flex; align-items: center; min-height: 38px; padding: 8px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--text); text-align: left; font-size: 12px; }
+.context-menu-item:hover:not(:disabled), .context-menu-item:focus-visible { background: #ffffff12; outline: none; }
+.context-menu-sep { height: 1px; margin: 4px 6px; background: var(--line); }
+.context-menu-styles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 2px 4px 4px; }
+.context-menu-styles button { min-height: 34px; padding: 4px 2px; border: 1px solid #ffffff12; border-radius: 8px; background: #0f161c; color: #b9c6cc; font-size: 11px; }
+.context-menu-styles button:hover { background: #1b262e; }
+.context-menu-styles button[aria-pressed="true"] { border-color: #b7fbd855; background: #16241f; color: var(--accent); }
+  .navcube { width: 96px; height: 96px; }
+  .cube { top: 20px; left: 20px; }
+.context-menu.selection-candidates { max-height: calc(100dvh - 16px); overflow: auto; }
+.assembly-scene .navcube{position:absolute;top:7px;right:10px;width:108px;height:108px}
+.assembly-scene .cube-region{min-height:0;border-radius:0;font-size:10px}
+.context-menu{background:#f9fbf4;border:1px solid #c4d5c9;box-shadow:0 6px 20px #1c38332a;color:#173c31}
+.context-menu .context-menu-item{color:inherit}.context-menu .context-menu-item:hover{background:#e7efe4}
+.assembly-region-note{position:fixed;z-index:8;right:14px;bottom:14px;padding:7px 9px;background:#f9fbef;border:1px solid #658678;border-radius:8px}
+.assembly-region-box{position:fixed;z-index:7;pointer-events:none;border:1px solid #2d6e65;background:#147a6020}
+.assembly-region-box.crossing{border-style:dashed}.region-pick{cursor:crosshair}

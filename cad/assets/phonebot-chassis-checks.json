@@ -1,0 +1,22 @@
+{
+  "units": "mm",
+  "step_sha256": "c298f07e1120444e73db0c5772292473735446edfe54f2565bd7c8ad453491aa",
+  "component_count": 34,
+  "step_solid_count": 34,
+  "mechanical_overlap_over_0p04mm3": [],
+  "wheels": {
+    "L": {
+      "wheel_center_from_midline_mm": 70.0,
+      "wheel_diameter_mm": 70.0,
+      "bore_nominal_radial_clearance_mm": 0.2,
+      "wheel_to_deck_static_side_clearance_mm": 3.5
+    },
+    "R": {
+      "wheel_center_from_midline_mm": 70.0,
+      "wheel_diameter_mm": 70.0,
+      "bore_nominal_radial_clearance_mm": 0.2,
+      "wheel_to_deck_static_side_clearance_mm": 3.5
+    }
+  },
+  "scope": "Concept-only static housing and wheel fit; excludes cable paths, fixings and real hardware tolerance."
+}
