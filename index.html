@@ -8,17 +8,82 @@
   <link rel="stylesheet" href="console/style.css">
   <script src="console/replay.js" defer></script>
   <script src="console/app.js" defer></script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="console/camera.css">
+  <link rel="stylesheet" href="console/assembly.css">
+  <script defer src="console/camera.js"></script>
+  <script type="module" src="console/assembly.mjs"></script>
 </head>
 <body>
   <header class="top"><div class="wrap top-inner">
     <a class="wordmark" href="./index.html"><span class="mark" aria-hidden="true">P</span> PhoneBot <small>LAB</small></a>
-    <nav aria-label="项目文档"><a href="camera.html">3D 相机闭环 ↗</a><a href="https://github.com/mizy/phonebot-platform/blob/main/docs/simulation/acceptance-criteria.md">验收标准 ↗</a><a href="https://github.com/mizy/phonebot-platform">项目文档 ↗</a></nav>
+    <nav aria-label="同页导航"><a href="#camera-loop">3D 回放</a><a href="#chassis-assembly">整车装配</a><a href="#replay">轨迹与验收</a></nav>
   </div></header>
   <main class="wrap">
-    <section class="intro" aria-labelledby="intro-title">
-      <div><p class="eyebrow">SIMULATION FIRST / G1</p><h1 id="intro-title">仿真控制台</h1><p>回到每一次停车发生的那一刻。</p></div>
+<div class="camera-block" id="camera-loop" aria-labelledby="intro-title">
+<section class="intro">
+<div><p class="eyebrow">PHYSICS SIM / CAMERA-IN-THE-LOOP</p><h1 id="intro-title">PhoneBot 仿真工作台</h1><p>用车载视频开车、看轨迹验收，再对照整车装配。</p></div>
+<div class="intro-actions"><label for="case">试验工况</label><select id="case" aria-label="试验工况" disabled></select></div>
+</section>
+<p id="camera-notice" class="notice" role="status">正在读取本机仿真记录…</p>
+<section class="camera-room" aria-label="同步回放">
+<div class="camera-card"><div class="camera-caption"><h2>车载摄像头</h2><span>控制器输入</span></div><video id="input-video" muted playsinline preload="metadata" aria-label="车载摄像头回放"></video></div>
+<div class="camera-card"><div class="camera-caption"><h2>场景观察视角</h2><span>仅供验收，不给控制器</span></div><video id="world-video" muted playsinline preload="metadata" aria-label="3D 场景回放"></video></div>
+</section>
+<div class="camera-bar">
+<button type="button" class="play" id="camera-play" disabled>播放</button>
+<input type="range" min="0" max="1" step=".001" value="0" id="camera-seek" aria-label="同步播放进度" disabled>
+<output id="clock-text">0.00 s</output>
+<label class="sr" for="camera-speed">播放速度</label><select id="camera-speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+</div>
+<div class="action-strip"><span>当前动作</span><output id="action-text">—</output><span>车速</span><output id="camera-velocity">—</output><div id="camera-events"></div></div>
+<section class="camera-result"><h2 id="camera-title">单次验收</h2><p class="muted" id="camera-meta"></p><ul id="camera-metrics" class="metrics"></ul></section>
+</div>
+<section class="assembly" id="chassis-assembly" aria-labelledby="assembly-title">
+  <div class="assembly-intro"><div><p class="eyebrow">MECHANICAL ASSEMBLY / REVIEW</p><h2 id="assembly-title">底盘怎么装</h2><p>前方是手机后摄的朝向。先看传动和安装顺序，再看数据与动力走线。</p></div><a href="cad/assets/phonebot-chassis-review.step" download>总装 STEP ↓</a></div>
+  <div class="assembly-grid">
+    <div class="assembly-stage">
+      <div class="assembly-tools" role="group" aria-label="装配视图">
+        <button type="button" data-layout="assembled" aria-pressed="true">总装</button>
+        <button type="button" data-layout="exploded" aria-pressed="false">爆炸</button>
+        <button type="button" id="assembly-reset">复位视角</button>
+      </div>
+      <div class="assembly-scene">
+        <canvas id="assembly-canvas" tabindex="0" aria-label="PhoneBot 装配模型，可旋转缩放"></canvas>
+        <img id="assembly-fallback" src="cad/assets/phonebot-chassis-views.png" alt="从顶、侧和前方观察车体，蓝色为 USB，橙色为动力">
+        <div id="assembly-nav" class="assembly-nav navcube" tabindex="0" role="group" aria-label="导航立方体：点击面、棱或角切换视角，拖动或按方向键旋转。数字 1 到 6 切换六面，Home 回到等轴视图。">
+      <div class="cube"></div>
+      <svg class="axis-overlay" aria-hidden="true" focusable="false">
+        <line class="axis-edge axis-x" /><line class="axis-edge axis-y" /><line class="axis-edge axis-z" />
+        <circle class="axis-dot axis-x" r="2.6" /><circle class="axis-dot axis-y" r="2.6" /><circle class="axis-dot axis-z" r="2.6" />
+        <text class="axis-label axis-x">X</text>
+        <text class="axis-label axis-y">Y</text>
+        <text class="axis-label axis-z">Z</text>
+      </svg>
+</div>
+        <span id="assembly-part" class="assembly-part" aria-live="polite" hidden></span>
+      </div>
+      <div class="assembly-caption"><span id="assembly-status" role="status">正在准备 3D 装配</span><span>演示装配，不是采购尺寸</span></div>
+    </div>
+    <aside class="assembly-guide">
+      <h3>装配顺序</h3>
+      <div class="assembly-step-list" role="group" aria-label="聚焦装配步骤">
+        <button type="button" class="assembly-step" data-step="drive" aria-pressed="false"><b>01</b><span><strong>两侧电机和轮子</strong><small>电机固定在托架，轴穿出托架；轮毂从外侧套到输出轴，再按最终轴型锁紧。</small></span></button>
+        <button type="button" class="assembly-step" data-step="base" aria-pressed="false"><b>02</b><span><strong>底盘和后脚轮</strong><small>后脚轮安装在底板下，双驱轮支撑前部。先检查三点着地和车壳不蹭轮。</small></span></button>
+        <button type="button" class="assembly-step" data-step="phone" aria-pressed="false"><b>03</b><span><strong>手机横放，后摄朝前</strong><small>底托承重，两边软垫夹持。避免夹按键、挡镜头；侧边留 USB-C 插拔空间。</small></span></button>
+        <button type="button" class="assembly-step" data-step="wiring" aria-pressed="false"><b>04</b><span><strong>数据与动力分开</strong><small>蓝：手机 USB OTG 到执行板。橙：独立电池经动力开关／保护去驱动板，再去两侧电机，不从手机取动力电。</small></span></button>
+      </div>
+      <p class="assembly-limits">底板 230 × 110 mm · 双轮 Ø70 mm、轮距 140 mm。电机轴型、托架孔位、实际手机夹具和接线规格均未定。</p>
+      <details class="assembly-extra"><summary>参考三视图与检查记录</summary><a href="cad/assets/phonebot-chassis-views.png">三视图（同一比例）</a><a href="cad/assets/phonebot-chassis-checks.json">STEP 回读及间隙</a><a href="cad/assets/phonebot-chassis.FCStd" download>FreeCAD 总装源文件</a></details>
+    </aside>
+  </div>
+</section>
+
+    <section class="telemetry-section" id="replay" aria-labelledby="replay-title">
+    <div class="intro replay-intro">
+      <div><p class="eyebrow">TELEMETRY / TRACK REVIEW</p><h2 id="replay-title">轨迹与验收</h2><p>导入记录，逐帧看位置、速度和关键事件。</p></div>
       <div class="intro-actions"><button class="import" type="button" id="import">导入回放 <span aria-hidden="true">↗</span></button><input id="file" type="file" accept=".json,application/json" hidden><small>本地 JSON，不上传</small></div>
-    </section>
+    </div>
     <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
     <section class="workbench" aria-label="仿真回放工作区">
       <aside class="runs">
@@ -71,7 +136,11 @@
         </details>
       </aside>
     </section>
-    <footer>PhoneBot Lab <span>仿真记录与验收证据分开保存 · 不控制实机</span></footer>
+    </section>
+    <footer><a href="https://github.com/mizy/phonebot-platform">项目文档 ↗</a><span>仿真回放不控制实机，也不授权采购。</span></footer>
   </main>
+<div id="regionNotice" class="assembly-region-note" hidden>拖动框选部件 <button type="button" id="regionCancel">取消</button></div>
+<div id="regionRectangle" class="assembly-region-box" hidden></div>
+<div id="contextMenu" class="context-menu" hidden></div>
 </body>
 </html>

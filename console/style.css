@@ -56,3 +56,9 @@ footer{display:flex;gap:12px;justify-content:space-between;color:#597065;font-si
 @media(max-width:850px){.workbench{grid-template-columns:minmax(0,1fr) minmax(193px,1fr)}.stage{grid-column:1/-1;grid-row:1}.runs{grid-column:1}.inspection{grid-column:2}#map{max-height:370px}}
 @media(max-width:490px){.wrap{width:calc(100% - 24px)}.top-inner{gap:7px;min-height:53px}nav{gap:10px;font-size:11px}.wordmark{font-size:15px;gap:5px}.mark{width:25px;height:25px}.intro{gap:10px;margin:24px 0 15px}.intro p:last-child{font-size:12px}.intro-actions small{font-size:10px}.workbench{grid-template-columns:minmax(0,1fr);gap:9px}.stage,.runs,.inspection{grid-column:1}.runs{grid-row:2}.inspection{grid-row:3}.timeline{padding:10px;gap:8px}.telemetry,.stage-head{padding-inline:11px}.time{font-size:14px}.telemetry strong{font-size:12px}.run-list{grid-template-columns:1fr 1fr}.legend,.map-meta{font-size:9px;padding:2px 4px}.run-row{min-height:44px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.camera-block,.telemetry-section{scroll-margin-top:16px}
+.telemetry-section{margin-top:36px}
+.replay-intro{margin-top:0;margin-bottom:14px}
+.replay-intro h2{font-size:clamp(25px,3vw,38px);line-height:1.12;letter-spacing:-.055em;margin-bottom:5px}
+@media(max-width:490px){.telemetry-section{margin-top:24px}}

@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / ".local/camera-v1"
 PORT = 8783
-PUBLIC = {"/", "/index.html", "/camera.html", "/console/style.css", "/console/replay.js",
+PUBLIC = {"/", "/index.html", "/console/style.css", "/console/replay.js",
           "/console/app.js", "/console/camera.js", "/console/camera.css", "/README.md",
           "/docs/simulation/acceptance-criteria.md", "/docs/simulation/replay-format.md"}
 MIME = {".html":"text/html", ".js":"text/javascript", ".css":"text/css",
@@ -47,6 +47,13 @@ class Preview(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         path = urlsplit(self.path).path
+        if path == "/camera.html":
+            self.send_response(308)
+            self.send_header("Location", "/index.html")
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return
         if path == "/camera-runs/catalog.json":
             data=json.dumps([dict(id=k,title=v) for k,v in RUNS.items() if available_run(k)],ensure_ascii=False).encode()
             self.send_blob(data, MIME[".json"],body)

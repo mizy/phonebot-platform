@@ -6,8 +6,8 @@
 
 | 从哪里开始 | 内容 |
 | --- | --- |
-| [整车 3D 装配](camera.html#chassis-assembly) · [装配说明](cad/README.md) | 总装、爆炸图，电机与轮轴、手机固定和线束走向 |
-| [3D 双画面回放](camera.html) · [相机闭环复跑](docs/simulation/camera-loop.md) | 真实物理模拟视频：车载输入、外部观察、动作和安全结果 |
+| [整车 3D 装配](index.html#chassis-assembly) · [装配说明](cad/README.md) | 总装、爆炸图，电机与轮轴、手机固定和线束走向 |
+| [3D 双画面回放](index.html#camera-loop) · [相机闭环复跑](docs/simulation/camera-loop.md) | 真实物理模拟视频：车载输入、外部观察、动作和安全结果 |
 | [仿真控制台](index.html) · [回放格式](docs/simulation/replay-format.md) | 本地导入、看轨迹、事件、逐项验收；演示不算实测 |
 | [项目章程](PROJECT_CHARTER.md) · [工作交接](DOT_HANDOFF.md) | 范围、决策权、工作节奏 |
 | [系统架构](docs/architecture/system-overview.md) · [设计原则](docs/architecture/design-principles.md) | 手机、USB、执行板和动力边界 |
@@ -18,4 +18,4 @@
 
 首个后续交付：在负责人审核 G0 后，用一台无机械臂的虚拟底盘跑通直行、转向、障碍停车和失联停车，并提交可复跑数据。不以采购来验证原本能在仿真中发现的问题。
 
-打开本地 `index.html` 即可预览，不需要联网。也可运行 `python3 console/preview.py`，再打开 [Mac 本机预览](http://127.0.0.1:8783/)。自动判定回归：`node --test tests/replay.test.cjs`。3D 回放请先生成本机数据，并通过预览服务打开。尚未发布托管站或接入 Webots 导出器。
+项目只有一个 `index.html`。运行 `python3 console/preview.py` 后打开 [Mac 本机预览](http://127.0.0.1:8783/index.html)，同页查看 3D 回放、装配和轨迹验收。无需联网；直接双击文件只支持离线轨迹工作区。自动判定回归：`node --test tests/replay.test.cjs`。3D 回放请先生成本机数据，并通过预览服务打开。尚未发布托管站或接入 Webots 导出器。
