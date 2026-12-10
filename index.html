@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>PhoneBot · 仿真控制台</title>
+  <link rel="stylesheet" href="console/style.css">
+  <script src="console/replay.js" defer></script>
+  <script src="console/app.js" defer></script>
+</head>
+<body>
+  <header class="top"><div class="wrap top-inner">
+    <a class="wordmark" href="./index.html"><span class="mark" aria-hidden="true">P</span> PhoneBot <small>LAB</small></a>
+    <nav aria-label="项目文档"><a href="https://github.com/mizy/phonebot-platform/blob/main/docs/simulation/acceptance-criteria.md">验收标准 ↗</a><a href="https://github.com/mizy/phonebot-platform">项目文档 ↗</a></nav>
+  </div></header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="intro-title">
+      <div><p class="eyebrow">SIMULATION FIRST / G1</p><h1 id="intro-title">仿真控制台</h1><p>回到每一次停车发生的那一刻。</p></div>
+      <div class="intro-actions"><button class="import" type="button" id="import">导入回放 <span aria-hidden="true">↗</span></button><input id="file" type="file" accept=".json,application/json" hidden><small>本地 JSON，不上传</small></div>
+    </section>
+    <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
+    <section class="workbench" aria-label="仿真回放工作区">
+      <aside class="runs">
+        <div class="section-header"><h2>试验记录</h2><span id="count"></span></div>
+        <label class="filter-label" for="filter">来源</label>
+        <select id="filter"><option value="all">全部记录</option><option value="imported">本地导入</option><option value="demo">内置演示</option></select>
+        <div id="run-list" class="run-list" aria-label="选择试验"></div>
+      </aside>
+      <section class="stage" aria-labelledby="run-title">
+        <div class="stage-head"><div><p id="run-kicker" class="eyebrow"></p><h2 id="run-title"></h2></div><output id="time" class="time" aria-label="回放时间">0.00 s</output></div>
+        <div class="map-wrap">
+          <svg id="map" role="img" aria-label="自上而下的底盘轨迹" viewBox="0 0 760 390">
+            <defs>
+              <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#e4e7dd" stroke-width="1"/></pattern>
+            </defs>
+            <rect width="760" height="390" fill="url(#grid)"/>
+            <g id="map-content">
+              <path id="track" class="track" fill="none"/>
+              <path id="traveled" class="traveled" fill="none"/>
+              <circle id="origin" r="5" fill="#fff" stroke="#5b6358" stroke-width="2"/>
+              <g id="map-events"></g>
+              <g id="bot"><rect x="-15" y="-11" width="30" height="22" rx="6" fill="#173e35" stroke="white" stroke-width="2"/><path d="M2 -5 L10 0 L2 5" fill="none" stroke="#d9eea9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-11 -13h12M-11 13h12" stroke="#25372c" stroke-width="3" stroke-linecap="round"/></g>
+            </g>
+          </svg>
+          <div class="map-meta"><span>俯视 · XY</span><span id="scale" class="scale"></span></div>
+          <div class="legend"><i></i> 已走轨迹 <span></span> 完整路线</div>
+        </div>
+        <div class="timeline">
+          <button id="play" class="play" type="button">播放</button>
+          <input id="seek" type="range" min="0" max="1" value="0" step=".001" aria-label="回放进度">
+          <label for="speed" class="sr">播放速度</label><select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+        </div>
+        <div class="telemetry">
+          <div><span>当前速度</span><strong id="vel">—</strong></div>
+          <div><span>距起点</span><strong id="dist">—</strong></div>
+          <div><span>航向变化</span><strong id="yaw">—</strong></div>
+          <div><span>时长</span><strong id="duration">—</strong></div>
+        </div>
+        <div class="chart-head"><span>速度曲线</span><small>m/s</small></div>
+        <svg id="chart" viewBox="0 0 760 80" role="img" aria-label="线速度曲线"><path d="M8 70H752" stroke="#d9ddd3"/><path id="chart-fill" fill="#e6efdb"/><path id="chart-path" fill="none" stroke="#397165" stroke-width="2"/><line id="chart-now" x1="8" x2="8" y1="7" y2="73" stroke="#1c4538" stroke-width="1.5"/></svg>
+      </section>
+      <aside class="inspection">
+        <div class="section-header"><h2>验收</h2><span id="badge" class="verdict"></span></div>
+        <p id="verdict-note" class="muted"></p>
+        <ul id="metrics" class="metrics"></ul>
+        <h3>事件</h3><div id="events" class="events"></div>
+        <details><summary>记录信息与备注</summary><div id="meta" class="metadata"></div>
+          <label for="notes">此记录的本地备注</label><textarea id="notes" rows="3" maxlength="1000"></textarea>
+          <div class="secondary"><button id="download" type="button">导出 JSON</button><button id="remove" type="button" hidden>移出列表</button></div>
+        </details>
+      </aside>
+    </section>
+    <footer>PhoneBot Lab <span>仿真记录与验收证据分开保存 · 不控制实机</span></footer>
+  </main>
+</body>
+</html>
