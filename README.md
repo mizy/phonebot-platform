@@ -1,0 +1,16 @@
+# PhoneBot Platform
+
+用旧 Android 手机做模块化机器人的唯一智能主控。先在 Webots 验证差速底盘，再评估 USB 执行模块和六自由度机械臂；不为了加功能而增加通用计算板。
+
+**当前状态：G0 文档基线。** 本仓库现阶段只有设计和验收文档，没有 Android 应用、固件、可运行仿真、原理图或可采购物料清单。文档内的验收值是首轮仿真建议，不是实物性能。
+
+| 从哪里开始 | 内容 |
+| --- | --- |
+| [项目章程](PROJECT_CHARTER.md) · [工作交接](DOT_HANDOFF.md) | 范围、决策权、工作节奏 |
+| [系统架构](docs/architecture/system-overview.md) · [设计原则](docs/architecture/design-principles.md) | 手机、USB、执行板和动力边界 |
+| [仿真规格](docs/simulation/simulation-plan.md) · [验收标准](docs/simulation/acceptance-criteria.md) | 空载差速底盘、断联停车、扩展预留 |
+| [USB 协议草案](docs/protocol/usb-protocol-draft.md) | 模块发现、速度指令、反馈和失效行为 |
+| [硬件路线](docs/hardware/hardware-roadmap.md) · [供电研究](docs/hardware/power-architecture.md) | OTG 与 PD 兼容验证、采购前检查 |
+| [里程碑](docs/roadmap.md) · [风险](docs/risks.md) · [参与规范](CONTRIBUTING.md) | 门禁、未决项和验证证据 |
+
+首个后续交付：在负责人审核 G0 后，用一台无机械臂的虚拟底盘跑通直行、转向、障碍停车和失联停车，并提交可复跑数据。不以采购来验证原本能在仿真中发现的问题。
