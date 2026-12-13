@@ -18,11 +18,19 @@ PUBLIC.update({
     "/console/assembly.mjs","/console/assembly.css","/console/vendor/mz-3d-viewer.mjs",
     "/cad/assets/phonebot-chassis-review.step","/cad/assets/phonebot-chassis.json",
     "/cad/assets/phonebot-chassis-checks.json","/cad/assets/phonebot-chassis.FCStd",
-    "/cad/assets/phonebot-chassis-views.png",
+    "/cad/assets/phonebot-chassis-views.png","/cad/assets/phonebot-chassis-side.png",
+    "/console/workflow.js","/console/workflow.css",
+    "/docs/simulation/on-device-vlm-results.json",
 })
 PUBLIC.update("/console/vendor/assets/"+p.name
               for p in (ROOT/"console/vendor/assets").glob("*.worker-*.js"))
+HOME_RUNTIME = ROOT / ".local/home-wide-v1"
+HOME_RUNS = {
+    "home-sofa":"家居 · 左转到沙发", "home-table":"家居 · 右转到餐桌",
+    "home-obstacle":"家居 · 纸箱挡路", "home-drop":"家居 · 视频中断与恢复",
+}
 RUNS = dict([
+    *HOME_RUNS.items(),
     ("nominal-16","连续弯 · 障碍停车"), ("primitives-16","基础动作 · 空场"),
     ("dim-16","弱光 · 初始偏位"), ("low-grip-16","低抓地"),
     ("video-loss-16","视频中断 · 16 ms"), ("video-loss-8","视频中断 · 8 ms"),
@@ -30,8 +38,11 @@ RUNS = dict([
 ])
 
 
+def run_folder(name):
+    return (HOME_RUNTIME if name in HOME_RUNS else RUNTIME) / name
+
 def available_run(name):
-    folder = RUNTIME / name
+    folder = run_folder(name)
     return all((folder/f).is_file() for f in ("record.json", "camera.mp4", "overview.mp4"))
 
 
@@ -65,7 +76,7 @@ class Preview(BaseHTTPRequestHandler):
             if not match or match[1] not in RUNS or not available_run(match[1]):
                 self.send_error(404)
                 return
-            file=RUNTIME / match[1] / match[2]
+            file=run_folder(match[1]) / match[2]
         if not file.resolve().is_relative_to(ROOT) or not file.is_file():
             self.send_error(404)
             return

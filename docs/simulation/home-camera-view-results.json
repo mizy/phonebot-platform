@@ -1,0 +1,32 @@
+{
+  "equal_pose_samples_seconds": [
+    0.0,
+    2.0,
+    5.0,
+    8.0,
+    11.0,
+    14.0
+  ],
+  "original_floor_percent": [
+    57.47,
+    59.07,
+    58.06,
+    56.12,
+    52.26,
+    43.95
+  ],
+  "ultrawide_floor_percent": [
+    30.53,
+    28.71,
+    33.0,
+    31.94,
+    30.34,
+    25.5
+  ],
+  "mean_original_floor_percent": 54.5,
+  "mean_ultrawide_floor_percent": 30.0,
+  "horizontal_fov_deg": 106.0,
+  "vertical_fov_deg": 73.5,
+  "pitch_deg": 9.0,
+  "comparison_note": "Fixed simulated pose, physical floor and rug pixel coverage from geometry IDs. Wide mode also models full-height indoor walls. Not physical Realme lens calibration."
+}

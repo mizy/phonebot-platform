@@ -89,6 +89,7 @@
   function stop(){
     playing=false;cancelAnimationFrame(raf);prev=0;$("play").textContent=time>=duration?"重播":"播放";
   }
+  $("replay").addEventListener("workflow:leave", stop);
   function tick(now){
     if(!playing)return;
     const dt=prev?(now-prev)/1e3:0;prev=now;frame(time+dt*speed);

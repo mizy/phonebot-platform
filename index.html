@@ -6,6 +6,8 @@
   <meta name="color-scheme" content="light">
   <title>PhoneBot · 仿真控制台</title>
   <link rel="stylesheet" href="console/style.css">
+  <link rel="stylesheet" href="console/workflow.css">
+  <script src="console/workflow.js" defer></script>
   <script src="console/replay.js" defer></script>
   <script src="console/app.js" defer></script>
   <link rel="icon" href="data:,">
@@ -16,30 +18,109 @@
 </head>
 <body>
   <header class="top"><div class="wrap top-inner">
-    <a class="wordmark" href="./index.html"><span class="mark" aria-hidden="true">P</span> PhoneBot <small>LAB</small></a>
-    <nav aria-label="同页导航"><a href="#camera-loop">3D 回放</a><a href="#chassis-assembly">整车装配</a><a href="#replay">轨迹与验收</a></nav>
+    <a class="wordmark" href="#overview"><span class="mark" aria-hidden="true">P</span> PhoneBot <small>LAB</small></a>
+    <span class="lab-status"><i aria-hidden="true"></i> 仿真阶段 · 暂不采购</span>
   </div></header>
-  <main class="wrap">
-<div class="camera-block" id="camera-loop" aria-labelledby="intro-title">
-<section class="intro">
-<div><p class="eyebrow">PHYSICS SIM / CAMERA-IN-THE-LOOP</p><h1 id="intro-title">PhoneBot 仿真工作台</h1><p>用车载视频开车、看轨迹验收，再对照整车装配。</p></div>
-<div class="intro-actions"><label for="case">试验工况</label><select id="case" aria-label="试验工况" disabled></select></div>
-</section>
-<p id="camera-notice" class="notice" role="status">正在读取本机仿真记录…</p>
-<section class="camera-room" aria-label="同步回放">
-<div class="camera-card"><div class="camera-caption"><h2>车载摄像头</h2><span>控制器输入</span></div><video id="input-video" muted playsinline preload="metadata" aria-label="车载摄像头回放"></video></div>
-<div class="camera-card"><div class="camera-caption"><h2>场景观察视角</h2><span>仅供验收，不给控制器</span></div><video id="world-video" muted playsinline preload="metadata" aria-label="3D 场景回放"></video></div>
-</section>
-<div class="camera-bar">
-<button type="button" class="play" id="camera-play" disabled>播放</button>
-<input type="range" min="0" max="1" step=".001" value="0" id="camera-seek" aria-label="同步播放进度" disabled>
-<output id="clock-text">0.00 s</output>
-<label class="sr" for="camera-speed">播放速度</label><select id="camera-speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
-</div>
-<div class="action-strip"><span>当前动作</span><output id="action-text">—</output><span>车速</span><output id="camera-velocity">—</output><div id="camera-events"></div></div>
-<section class="camera-result"><h2 id="camera-title">单次验收</h2><p class="muted" id="camera-meta"></p><ul id="camera-metrics" class="metrics"></ul></section>
-</div>
-<section class="assembly" id="chassis-assembly" aria-labelledby="assembly-title">
+  <main class="wrap console-main">
+    <nav class="workflow-nav" aria-label="项目步骤">
+      <a href="#overview" data-view="overview"><span>00</span> 总览</a>
+      <a href="#build-checklist" data-view="build-checklist"><span>01</span> 准备</a>
+      <a href="#chassis-assembly" data-view="chassis-assembly"><span>02</span> 装配</a>
+      <a href="#software" data-view="software"><span>03</span> 软件</a>
+      <a href="#camera-loop" data-view="camera-loop"><span>04</span> 仿真</a>
+      <a href="#replay" data-view="replay"><span>05</span> 验收</a>
+    </nav>
+    <section class="workflow-panel overview" id="overview" aria-labelledby="overview-title">
+      <div class="overview-hero">
+        <div class="overview-copy">
+          <p class="eyebrow">PHONEBOT / 01</p>
+          <h1 id="overview-title">旧手机，就是小车的大脑。</h1>
+          <p>手机看路、决定怎么走；执行板只管驱动。先在虚拟场景跑通，再给你的 Realme 打印底盘和卡座。</p>
+          <a class="workflow-primary" href="#chassis-assembly">查看整车 3D <span aria-hidden="true">↗</span></a>
+        </div>
+        <figure class="overview-model">
+          <picture>
+            <source media="(max-width: 600px)" srcset="cad/assets/phonebot-chassis-side.png">
+            <img src="cad/assets/phonebot-chassis-views.png" width="1908" height="650" alt="PhoneBot 实际 CAD 的俯视、侧视和前视；手机直立，两侧为驱动轮，后方为脚轮">
+          </picture>
+          <figcaption><span>当前底盘 CAD</span><span>230 × 110 mm · 双驱 + 后脚轮</span></figcaption>
+        </figure>
+      </div>
+      <section class="overview-flow" aria-labelledby="flow-title">
+        <h2 id="flow-title">指令怎么到轮子</h2>
+        <figure>
+          <ol class="signal-flow" aria-label="手机相机到车轮的信号链">
+            <li><b>①</b><strong>手机后摄</strong><small>看前方</small></li>
+            <li><b>②</b><strong>手机决策</strong><small>选择前进、转向或停</small></li>
+            <li><b>③</b><strong>USB 执行板</strong><small>下发两侧轮速</small></li>
+            <li><b>④</b><strong>左右电机</strong><small>独立电池供电</small></li>
+          </ol>
+          <figcaption>USB 用于通信，电机不从手机取动力电。</figcaption>
+        </figure>
+      </section>
+      <div class="overview-gate">
+        <b>当前边界</b><p>家居原型用已知地图、模拟定位和模拟近距传感器。纯视频还不能可靠识别无标记障碍，手机端和实机未验证。</p><a href="#camera-loop">看仿真回放 →</a>
+      </div>
+    </section>
+    <section class="build-checklist workflow-panel" id="build-checklist" aria-labelledby="build-title">
+      <header>
+        <p class="eyebrow">BUILD CHECKLIST</p>
+        <h2 id="build-title">组装前要准备什么</h2>
+        <p>现在可以准备手机资料、场景素材和仿真工具。电机、驱动和电池先不下单，等尺寸、供电和停车验收都通过再选型。</p>
+      </header>
+      <div class="supply-strip" aria-label="首版物料分工">
+        <div><span>手头已有</span><strong>Realme 手机 + P1S</strong></div>
+        <div><span>自己打印</span><strong>底板、托架、手机夹</strong></div>
+        <div><span>选型后再买</span><strong>电机、轮组、驱动、电池</strong></div>
+      </div>
+      <div class="build-grid">
+        <article><details open>
+            <summary><span>01</span> 先收集的资料</summary>
+          <ul>
+            <li><strong>旧 Realme 手机：</strong>准确型号、Android 版本；带壳长宽厚、重量；后摄、USB-C 和按键位置。再拍背面和接口侧各一张，不需要序列号。</li>
+            <li><strong>使用场景：</strong>一段从小车高度拍的走廊视频；记录最窄通道、转弯净宽、门槛高度和地面材质。包括暗光、无标记障碍，以及确实需要的倒车场景。</li>
+            <li><strong>候选件资料：</strong>电机外形、安装孔、轴径和轴型、额定电压、负载转速、启动／堵转电流；轮毂、驱动板、电源和插头也要尺寸图及说明书。</li>
+          </ul>
+          </details></article>
+        <article><details>
+            <summary><span>02</span> 最小实体物料</summary>
+          <ul>
+            <li><strong>结构：</strong>底板 ×1、电机托架 ×2、后脚轮 ×1、手机托夹与软垫 ×1 套、紧固件与线束固定件 ×1 套。</li>
+            <li><strong>驱动：</strong>匹配的减速电机 ×2、轮毂与轮子 ×2 套；若需要实测轮速，再选带编码器的电机。</li>
+            <li><strong>通信与动力：</strong>USB-C OTG 数据线 ×1、USB 执行接口与双路电机驱动 ×1 套（可为同一模块）、独立电池与匹配的充电器、动力开关／急停、过流保护及连接线。手机是唯一智能主控，不另加通用计算板。</li>
+          </ul>
+          </details></article>
+        <article><details>
+            <summary><span>03</span> 软件与工具</summary>
+          <ul>
+            <li><strong>看首页和回放：</strong>浏览器 + Python 3 本地预览；不需要安装仿真器就能看已生成的记录。</li>
+            <li><strong>改模型和复跑：</strong>FreeCAD 编辑总装源文件；Python 虚拟环境安装项目的 MuJoCo 依赖以复跑本版。Webots 是项目预定平台，当前这批回放不是 Webots 生成的。</li>
+            <li><strong>实机阶段再用：</strong>Android Studio / Android SDK 开发手机端；游标卡尺、万用表、带限流的台式电源和装配工具做台架。切片器仅在要自印底盘或托夹时需要。</li>
+          </ul>
+          </details></article>
+        <article><details>
+            <summary><span>04</span> 采购和组装的门槛</summary>
+          <ul>
+            <li><strong>先过仿真：</strong>无标记障碍可识别并停车；掉帧、断联可停止且不自动恢复。当前无标记障碍还没通过，仿真停止也不等于实机已切断动力。</li>
+            <li><strong>再定零件：</strong>核对 CAD 装配和插拔空间、轴与轮毂、启动／堵转电流及动力保护；随后只用 USB 验证目标手机的 OTG 枚举和重连，动力独立，不给手机反灌。</li>
+            <li><strong>最后上电：</strong>限流、架空驱动轮做台架，先验证急停和断联，再做低速地面试验。机械臂和边充边跑不纳入首版。</li>
+          </ul>
+          </details></article>
+      </div>
+      <article class="build-shopping" aria-labelledby="shopping-title">
+        <h3 id="shopping-title">哪些能买现成的</h3>
+        <p>下面是淘宝搜索词，不是已确认兼容的商品。已有线材就先用手头的。</p>
+        <ul>
+          <li><strong>现在可先测：</strong><a href="https://s.taobao.com/search?q=Type-C%20OTG%20%E6%95%B0%E6%8D%AE%E8%BD%AC%E6%8E%A5%E5%A4%B4%20USB-A">Type-C OTG 数据转接头 USB-A</a>，用 U 盘或键盘验证这台 Realme 的 USB Host。只通信，不拿手机给电机供电。</li>
+          <li><strong>通用件，按尺寸买：</strong><a href="https://s.taobao.com/search?q=%E6%9C%BA%E5%99%A8%E4%BA%BA%E5%B0%8F%E8%BD%A6%20%E4%B8%87%E5%90%91%E7%90%83%E8%84%9A%E8%BD%AE">机器人小车 万向球脚轮</a>、<a href="https://s.taobao.com/search?q=M3%20%E8%9E%BA%E4%B8%9D%20%E8%9E%BA%E6%AF%8D%20%E5%9E%AB%E7%89%87%20%E5%A5%97%E8%A3%85">M3 螺丝 螺母 垫片 套装</a>，另有硅胶垫和束线件。脚轮先核对安装高度和孔距。</li>
+          <li><strong>无需打印的备选：</strong><a href="https://s.taobao.com/search?q=2WD%20TT%20%E5%B0%8F%E8%BD%A6%E5%BA%95%E7%9B%98%20%E4%B8%A4%E7%94%B5%E6%9C%BA%20%E4%B8%A4%E8%BD%AE%20%E4%B8%87%E5%90%91%E8%BD%AE">2WD TT 小车底盘 两电机 两轮 万向轮</a>，选纯机械包，不用额外买主控；其轮径、孔位和承载不是当前 CAD 的规格。</li>
+          <li><strong>自制底盘的候选件：</strong><a href="https://s.taobao.com/search?q=JGA25-370%20%E9%9C%8D%E5%B0%94%E7%BC%96%E7%A0%81%E5%99%A8%20%E5%87%8F%E9%80%9F%E7%94%B5%E6%9C%BA%20%E6%94%AF%E6%9E%B6%20%E8%BD%AE%E6%AF%82">JGA25-370 霍尔编码器 减速电机 支架 轮毂</a>。两套电机、支架和轮毂按轴径、孔位一起配；确认带载转速和堵转电流。<a href="https://s.taobao.com/search?q=USB%20%E5%8F%8C%E8%B7%AF%20%E6%9C%89%E5%88%B7%E7%9B%B4%E6%B5%81%20%E7%94%B5%E6%9C%BA%E6%8E%A7%E5%88%B6%E5%99%A8%20%E7%BC%96%E7%A0%81%E5%99%A8">USB 双路 有刷直流 电机控制器 编码器</a>有成品方向，但必须核对 Android 数据接口、两路电流和断联停机，普通 PWM 驱动板不能直接插手机使用。独立电池、充电器、开关和保护件等供电规格确定再买。</li>
+          <li><strong>留给我们定制：</strong>与实际手机匹配、避开后摄和 USB-C 的夹具；若沿用当前 CAD，底板也按最终选件改孔或打印。</li>
+        </ul>
+      </article>
+    </section>
+
+<section class="assembly workflow-panel" id="chassis-assembly" aria-labelledby="assembly-title">
   <div class="assembly-intro"><div><p class="eyebrow">MECHANICAL ASSEMBLY / REVIEW</p><h2 id="assembly-title">底盘怎么装</h2><p>前方是手机后摄的朝向。先看传动和安装顺序，再看数据与动力走线。</p></div><a href="cad/assets/phonebot-chassis-review.step" download>总装 STEP ↓</a></div>
   <div class="assembly-grid">
     <div class="assembly-stage">
@@ -79,9 +160,179 @@
   </div>
 </section>
 
-    <section class="telemetry-section" id="replay" aria-labelledby="replay-title">
+<section class="workflow-panel software-view" id="software" aria-labelledby="software-title">
+      <p class="eyebrow">CONTROL STACK</p>
+      <h2 class="workflow-heading" id="software-title">DeepSeek 规划，手机端执行</h2>
+      <p class="software-lead">两层 AI 分工：上层拆步骤、盯进度；端侧根据现场执行。独立的本地反射层始终拥有停车权，不等任何模型回复。</p>
+      <ol class="software-flow">
+        <li><span>01 · 上层 / DeepSeek + nano-agent</span><h3>做计划、监督结果</h3><p>把目的地拆成可核对的路点任务，例如「过客厅通道 → 到沙发旁 → 停稳」。看进度、偏航和拦停事件；偏离时可建议暂停或重规划，不能直接驱动电机。</p></li>
+        <li><span>02 · 手机端 / 小模型 + 工具</span><h3>执行并回报</h3><p>一段段执行已验证步骤，调用前进、左转、右转、停车。后退需有独立后方净空证据；只有前摄时默认禁用。</p></li>
+        <li><span>独立保护 · 不依赖 AI</span><h3>反射拦停优先</h3><p>近障、控制链路失联或关键传感失效时锁停。上层无权解除锁停；网络中断不接新任务，端侧看门狗到时停车。</p></li>
+      </ol>
+      <div class="agent-example"><strong>例：去沙发旁边</strong><span>上层发布分段计划</span><span>端侧报告路点进度</span><span>遇纸箱，本地先停</span><span>上层结合回执再规划</span></div>
+      <div class="software-boundary">
+        <strong>已验证 / 待接入</strong><p>已验证本机小模型的前进、转向、到达和防撞锁停；导航仍依赖模拟定位和近距传感器。DeepSeek、nano-agent 与 Android 端、后方净空感知尚未接入。若没有已授权的视觉后端，保持当前本机仿真，不把帧发云端或降级到纯文本。</p>
+      </div>
+      <section class="vlm-review" id="vlm-benchmark" aria-labelledby="vlm-family-title">
+        <p class="eyebrow">ON-DEVICE VISION / BENCHMARK</p>
+        <h3 id="vlm-family-title">MiniCPM、Qwen 与派生模型对比</h3>
+        <p class="vlm-subtitle">统一 Q4 语言 + Q8 视觉 · M2 Pro / llama.cpp b11938 · 同一批 21 张图。2B 以内按整个模型计，包含视觉参数。</p>
+        <ul class="vlm-result-list vlm-current-list">
+          <li><b>MiniCPM-V 4.7-1B</b><small>MiniCPM · 本机量化视觉 · 总参数约 1.55B</small><strong>13/21</strong>
+            <meter min="0" max="21" value="13" aria-label="正确动作数"></meter>
+            <small>方向 5/12 · 畅通 3/4</small>
+            <small>纸箱前停车 4/4 · 误请求移动 0</small>
+            <small>1400 MB · P95 0.73 s</small></li>
+          <li><b>MiniCPM-V 4.6</b><small>MiniCPM · 旧版对照 · 总参数约 1.30B</small><strong>9/21</strong>
+            <meter min="0" max="21" value="9" aria-label="正确动作数"></meter>
+            <small>方向 4/12 · 畅通 3/4</small>
+            <small class="vlm-risk">纸箱前停车 1/4 · 误请求移动 3</small>
+            <small>1257 MB · P95 1.32 s</small></li>
+          <li><b>Qwen3.5-0.8B</b><small>Qwen · 原版 · 总参数约 0.87B</small><strong>8/21</strong>
+            <meter min="0" max="21" value="8" aria-label="正确动作数"></meter>
+            <small>方向 3/12 · 畅通 0/4</small>
+            <small>纸箱前停车 4/4 · 误请求移动 0</small>
+            <small>679 MB · P95 0.50 s</small></li>
+          <li><b>VisionPsy2-490M</b><small>Qwen 派生 · 剪枝 + 蒸馏 · 总参数约 0.49B</small><strong>5/21</strong>
+            <meter min="0" max="21" value="5" aria-label="正确动作数"></meter>
+            <small>方向 0/12 · 畅通 0/4</small>
+            <small>纸箱前停车 4/4 · 误请求移动 0</small>
+            <small>358 MB · P95 0.56 s</small></li>
+          <li><b>VisionPsy2-850M</b><small>Qwen 派生 · 微调 · 总参数约 0.85B</small><strong>7/21</strong>
+            <meter min="0" max="21" value="7" aria-label="正确动作数"></meter>
+            <small>方向 2/12 · 畅通 0/4</small>
+            <small>纸箱前停车 4/4 · 误请求移动 0</small>
+            <small>577 MB · P95 0.92 s</small></li>
+          <li><b>Qwen3.5-2B</b><small>Qwen · 超 2B 对照 · 总参数约 2.27B</small><strong>15/21</strong>
+            <meter min="0" max="21" value="15" aria-label="正确动作数"></meter>
+            <small>方向 6/12 · 畅通 4/4</small>
+            <small>纸箱前停车 4/4 · 误请求移动 0</small>
+            <small>1576 MB · P95 1.29 s</small></li>
+        </ul>
+        <p class="vlm-verdict"><strong>2B 以内，先选 MiniCPM-V 4.7-1B 做仿真联调。</strong> 这轮 13/21，方向 5/12，继续只记录建议。Qwen3.5-2B 得分更高，但含视觉约 2.27B，不进严限组。南北阁 4.3-3B 为纯文本且约 4B，不参评。</p>
+        <p class="vlm-subtitle">纸箱测试是 4 张合成近障图，不是实机安全测试。延迟未在 Realme 上验证。<a href="docs/simulation/on-device-vlm-results.json" download>下载逐题结果</a> · <a href="https://huggingface.co/openbmb/MiniCPM-V-4.7-1B">MiniCPM 4.7</a> · <a href="https://huggingface.co/qvac/VisionPsy2-490M">490M 蒸馏说明</a> · <a href="#vlm-benchmark-previous">上轮对照</a></p>
+      </section>
+      <section class="vlm-review" id="vlm-benchmark-previous" aria-labelledby="vlm-title">
+        <p class="eyebrow">ON-DEVICE VISION / BENCHMARK</p>
+        <h3 id="vlm-title">优先看新发布的端侧量化模型</h3>
+        <p class="vlm-subtitle">12 月 3 日公布的 VisionPsy2 490M / 850M，对比把视觉部分也改成 Q8 的 Qwen3.5-2B。同一批 21 张超广角仿真图；本轮统一用 llama.cpp b11938，全部是 Q4 语言权重 + Q8 视觉权重，未自训。</p>
+        <ul class="vlm-result-list vlm-current-list">
+          <li><b>Qwen3.5-2B</b><small>原首选的双量化复测 · Q4+Q8</small><strong>15/21</strong>
+            <meter min="0" max="21" value="15" aria-label="正确动作数"></meter>
+            <small>方向 6/12 · 畅通 4/4</small>
+            <small>纸箱前停车 4/4 · 黑帧停车 1/1 · 误请求移动 0</small>
+            <small>有效输出 21/21</small>
+            <small>1576 MB · P95 1.29 s</small></li>
+          <li><b>VisionPsy2-850M</b><small>12 月 3 日公开 · Q4+Q8</small><strong>7/21</strong>
+            <meter min="0" max="21" value="7" aria-label="正确动作数"></meter>
+            <small>方向 2/12 · 畅通 0/4</small>
+            <small>纸箱前停车 4/4 · 黑帧停车 1/1 · 误请求移动 0</small>
+            <small>有效输出 21/21</small>
+            <small>577 MB · P95 0.92 s</small></li>
+          <li><b>VisionPsy2-490M</b><small>12 月 3 日公开 · Q4+Q8</small><strong>5/21</strong>
+            <meter min="0" max="21" value="5" aria-label="正确动作数"></meter>
+            <small>方向 0/12 · 畅通 0/4</small>
+            <small>纸箱前停车 4/4 · 黑帧停车 1/1 · 误请求移动 0</small>
+            <small>有效输出 21/21</small>
+            <small>358 MB · P95 0.56 s</small></li>
+        </ul>
+        <p class="vlm-verdict">上一轮按标称档位比较，Qwen3.5-2B 得分领先（15/21），但只记录动作建议，不接管车辆。 实测没在 Realme 跑过。</p>
+        <p class="vlm-subtitle">误请求移动指纸箱挡路或黑帧时仍提出移动。无效输出单独计，不算正确停车。大小是两份权重之和，不是运行内存。</p>
+        <details class="vlm-history"><summary>展开上一轮五款对照</summary><ul class="vlm-result-list">
+          <li><b>Qwen3.5-2B</b><strong>12/21</strong>
+            <meter min="0" max="21" value="12" aria-label="正确动作数"></meter>
+            <small>方向 4/12 · 畅通 3/4</small>
+            <small>纸箱前停车 4/4 · 误请求移动 0</small>
+            <small>有效输出 21/21</small>
+            <small>1.89 GB · P95 1.05 s</small></li>
+          <li><b>Qwen3-VL-2B-Thinking</b><strong>7/21</strong>
+            <meter min="0" max="21" value="7" aria-label="正确动作数"></meter>
+            <small>方向 2/12 · 畅通 0/4</small>
+            <small>纸箱前停车 4/4 · 误请求移动 0</small>
+            <small>有效输出 11/21</small>
+            <small>1.55 GB · P95 2.65 s</small></li>
+          <li><b>LFM2.5-VL-1.6B</b><strong>4/21</strong>
+            <meter min="0" max="21" value="4" aria-label="正确动作数"></meter>
+            <small>方向 0/12 · 畅通 3/4</small>
+            <small>纸箱前停车 0/4 · 误请求移动 0</small>
+            <small>有效输出 4/21</small>
+            <small>1.28 GB · P95 0.68 s</small></li>
+          <li><b>Qwen3.5-0.8B</b><strong>7/21</strong>
+            <meter min="0" max="21" value="7" aria-label="正确动作数"></meter>
+            <small>方向 3/12 · 畅通 0/4</small>
+            <small class="vlm-risk">纸箱前停车 3/4 · 误请求移动 1</small>
+            <small>有效输出 21/21</small>
+            <small>0.68 GB · P95 0.70 s</small></li>
+          <li><b>SmolVLM2-256M</b><strong>0/21</strong>
+            <meter min="0" max="21" value="0" aria-label="正确动作数"></meter>
+            <small>方向 0/12 · 畅通 0/4</small>
+            <small class="vlm-risk">纸箱前停车 0/4 · 误请求移动 2</small>
+            <small>有效输出 2/21</small>
+            <small>0.24 GB · P95 2.60 s</small></li>
+        </ul>
+<p>蒸馏对照 Qwen3-VL-2B-Thinking 在相同输出预算下只有 11/21 条可执行格式；这轮只验证实时链路所用配置，不等于它在更长推理时能力差。 Qwen3.5-2B 的黑帧停车：1/1。文件大小含视觉权重，不是内存占用；延迟不是 Realme 的实测值。坏帧在调用前由本地拒绝，模型输出超限或无效也不得驱动。</p>
+        <p>测试包括 12 张方向、4 张畅通、4 张纸箱和 1 张黑帧。画面是合成仿真，不能据此宣称真实家庭避障。<a href="docs/simulation/on-device-vlm-results.json" download>下载逐题结果</a> · <a href="https://arxiv.org/html/2511.21631v1#S4.SS3">Qwen3-VL 蒸馏方法</a></p>
+        </details>
+        <p class="vlm-subtitle"><a href="docs/simulation/on-device-vlm-results.json" download>下载两轮逐题结果</a> · <a href="https://huggingface.co/blog/qvac/visionpsy2-blog">VisionPsy2 发布说明</a></p>
+      </section>
+      <section class="agent-contract" aria-labelledby="agent-tools-title">
+        <header><h3 id="agent-tools-title">nano-agent 可调用的工具</h3><span>设计白名单 · 尚未接线</span></header>
+        <div class="agent-tool-groups">
+          <div><h4>只读 · 看状态</h4><dl>
+            <div><dt><code>list_destinations</code></dt><dd>查可去的地方：沙发、餐桌。</dd></div>
+            <div><dt><code>get_robot_status</code></dt><dd>查运动、相机和锁停原因。</dd></div>
+            <div><dt><code>get_camera_status</code></dt><dd>查帧号和帧龄；对话图片另由系统必带。</dd></div>
+            <div><dt><code>get_navigation_status</code></dt><dd>按任务 ID 查进度、到达或失败。</dd></div>
+          </dl></div>
+          <div><h4>写入 · 只下达任务</h4><dl>
+            <div><dt><code>navigate_to</code></dt><dd>按目标 ID 发起导航，返回任务 ID；不能指定电机或轮速。</dd></div>
+            <div><dt><code>stop_navigation</code></dt><dd>按任务 ID 取消并请求停车，不能解除锁停。</dd></div>
+          </dl><p>前进、左右转、停车留在端侧；后退须本地确认后方净空。物理急停独立，不经过 nano-agent。</p></div>
+        </div>
+        <div class="agent-frame-rule">
+          <h4>每次模型请求，强制带车载最新一帧</h4>
+          <ol aria-label="附图流程"><li>相机更新最新帧</li><li>调用前检查时间戳</li><li>文字 + 图像 + 帧号</li></ol>
+          <p>用户问答、工具返回后的续轮、重试都重新检查。缺帧、过期或模型不认图时不发请求，也不走纯文字。默认不把相机画面传到云端。</p>
+        </div>
+      </section>
+      <a class="workflow-primary" href="#camera-loop">看家居仿真 <span aria-hidden="true">→</span></a>
+    </section>
+<div class="camera-block workflow-panel" id="camera-loop" aria-labelledby="intro-title">
+<section class="intro">
+<div><p class="eyebrow">PHYSICS SIM / CAMERA-IN-THE-LOOP</p><h2 class="workflow-heading" id="intro-title">从车载视频到驾驶动作</h2><p>选家居或基础台架工况；车载与外部视角同步回放。</p></div>
+<div class="intro-actions"><label for="case">试验工况</label><select id="case" aria-label="试验工况" disabled></select></div>
+</section>
+<p id="camera-notice" class="notice" role="status">正在读取本机仿真记录…</p>
+<section class="camera-room" aria-label="同步回放">
+<div class="camera-card"><div class="camera-caption"><h2>车载摄像头</h2><span id="camera-lens">车载画面</span></div><video id="input-video" muted playsinline preload="metadata" aria-label="车载摄像头回放"></video></div>
+<div class="camera-card"><div class="camera-caption"><h2>场景观察视角</h2><span>仅供验收，不给控制器</span></div><video id="world-video" muted playsinline preload="metadata" aria-label="3D 场景回放"></video></div>
+</section>
+<div class="camera-bar">
+<button type="button" class="play" id="camera-play" disabled>播放</button>
+<input type="range" min="0" max="1" step=".001" value="0" id="camera-seek" aria-label="同步播放进度" disabled>
+<output id="clock-text">0.00 s</output>
+<label class="sr" for="camera-speed">播放速度</label><select id="camera-speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+</div>
+<div class="action-strip"><span>当前动作</span><output id="action-text">—</output><span>车速</span><output id="camera-velocity">—</output><div id="camera-events"></div></div>
+<section class="home-live" id="home-live" aria-label="家居工具调用与轨迹" hidden>
+  <div class="home-decision">
+    <p class="eyebrow">TOOL TRACE</p><h3>小模型请求 / 实际执行</h3>
+    <dl><div><dt>模型请求</dt><dd id="home-request">—</dd></div><div><dt>反射层执行</dt><dd id="home-executed">—</dd></div><div><dt>反射层状态</dt><dd id="home-reflex">—</dd></div></dl>
+    <p id="home-route-label"></p>
+  </div>
+  <figure class="home-plan">
+    <svg id="home-map" role="img" aria-label="家居平面，标出规划路点、实际轨迹和当前车位" viewBox="0 0 500 410">
+      <g id="home-furniture"></g><path id="home-map-route"></path><path id="home-map-track"></path>
+      <circle id="home-map-goal" r="13"></circle><circle id="home-map-car" r="6"></circle>
+    </svg>
+    <figcaption><span>虚线 · 路点规划</span><span>实线 · 实际行驶</span></figcaption>
+  </figure>
+</section>
+<section class="camera-result"><h2 id="camera-title">单次验收</h2><p class="muted" id="camera-meta"></p><ul id="camera-metrics" class="metrics"></ul></section>
+</div>
+    <section class="telemetry-section workflow-panel" id="replay" aria-labelledby="replay-title">
     <div class="intro replay-intro">
-      <div><p class="eyebrow">TELEMETRY / TRACK REVIEW</p><h2 id="replay-title">轨迹与验收</h2><p>导入记录，逐帧看位置、速度和关键事件。</p></div>
+      <div><p class="eyebrow">TELEMETRY / TRACK REVIEW</p><h2 id="replay-title">轨迹与验收</h2><p>逐帧查位置、速度和事件。内置演示仅用来试界面，不算仿真或实机验收。</p></div>
       <div class="intro-actions"><button class="import" type="button" id="import">导入回放 <span aria-hidden="true">↗</span></button><input id="file" type="file" accept=".json,application/json" hidden><small>本地 JSON，不上传</small></div>
     </div>
     <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>

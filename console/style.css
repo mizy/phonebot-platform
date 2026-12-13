@@ -62,3 +62,29 @@ footer{display:flex;gap:12px;justify-content:space-between;color:#597065;font-si
 .replay-intro{margin-top:0;margin-bottom:14px}
 .replay-intro h2{font-size:clamp(25px,3vw,38px);line-height:1.12;letter-spacing:-.055em;margin-bottom:5px}
 @media(max-width:490px){.telemetry-section{margin-top:24px}}
+
+/* Assembly preparation: readable lists, not another page. */
+.build-checklist{margin-top:36px;scroll-margin-top:16px}
+.build-checklist header{margin-bottom:14px}
+.build-checklist h2{font-size:clamp(25px,3vw,38px);line-height:1.12;letter-spacing:-.055em;margin-bottom:7px}
+.build-checklist header p:last-child{color:var(--muted);max-width:73ch}
+.build-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;border-block:1px solid var(--line)}
+.build-grid article{padding:15px 0}
+.build-grid article:nth-child(n+3){border-top:1px solid var(--line)}
+.build-grid h3{font-size:16px;display:flex;align-items:baseline;gap:9px}
+.build-grid h3 span{font:700 11px ui-monospace,monospace;color:var(--green)}
+.build-grid ul{margin:7px 0 0;padding-left:1.3em;font-size:14px}
+.build-grid li+li{margin-top:5px}
+@media(max-width:720px){
+  .top-inner{flex-wrap:wrap;gap:4px 14px;padding-block:10px}
+  .top-inner nav{flex-wrap:wrap;column-gap:13px;row-gap:3px}
+  .build-grid{grid-template-columns:1fr}
+  .build-grid article+article{border-top:1px solid var(--line)}
+}
+
+.build-shopping{padding-top:15px;max-width:95ch}
+.build-shopping h3{font-size:16px;margin-bottom:4px}
+.build-shopping p{color:var(--muted);font-size:13px}
+.build-shopping ul{padding-left:1.3em;margin:7px 0 0;font-size:14px}
+.build-shopping li+li{margin-top:6px}
+.build-shopping a{color:var(--green);overflow-wrap:anywhere}
