@@ -14,13 +14,21 @@ PUBLIC = {"/", "/index.html", "/console/style.css", "/console/replay.js",
 MIME = {".html":"text/html", ".js":"text/javascript", ".css":"text/css",
         ".md":"text/markdown", ".mjs":"text/javascript", ".png":"image/png",
         ".step":"model/step", ".FCStd":"application/octet-stream", ".json":"application/json", ".mp4":"video/mp4"}
+HOME_PROPS = {
+    "/simulation-props/replica-apartment.glb": "replicacad/apartment.glb",
+    "/simulation-props/sofa_02.glb": "sofa_02.glb",
+    "/simulation-props/vintage_day_bed.glb": "vintage_day_bed.glb",
+}
+MIME[".glb"] = "model/gltf-binary"
 PUBLIC.update({
     "/console/assembly.mjs","/console/assembly.css","/console/vendor/mz-3d-viewer.mjs",
     "/cad/assets/phonebot-chassis-review.step","/cad/assets/phonebot-chassis.json",
     "/cad/assets/phonebot-chassis-checks.json","/cad/assets/phonebot-chassis.FCStd",
     "/cad/assets/phonebot-chassis-views.png","/cad/assets/phonebot-chassis-side.png",
-    "/console/workflow.js","/console/workflow.css",
+    "/console/workflow.js","/console/workflow.css", "/console/video-decision.mjs",
+    "/simulation.html", "/console/simulation.css", "/console/home-render.mjs",
     "/docs/simulation/on-device-vlm-results.json",
+    "/docs/architecture/video-decision-engine.md", "/docs/simulation/video-decision-loop.md",
 })
 PUBLIC.update("/console/vendor/assets/"+p.name
               for p in (ROOT/"console/vendor/assets").glob("*.worker-*.js"))
@@ -69,7 +77,9 @@ class Preview(BaseHTTPRequestHandler):
             data=json.dumps([dict(id=k,title=v) for k,v in RUNS.items() if available_run(k)],ensure_ascii=False).encode()
             self.send_blob(data, MIME[".json"],body)
             return
-        if path in PUBLIC:
+        if path in HOME_PROPS:
+            file=ROOT / ".local/decision-engine/scene-intake" / HOME_PROPS[path]
+        elif path in PUBLIC:
             file=ROOT / (path if path!="/" else "/index.html").lstrip("/")
         else:
             match=re.fullmatch(r"/camera-runs/([a-z0-9-]+)/(record\.json|camera\.mp4|overview\.mp4)",path)

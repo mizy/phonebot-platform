@@ -162,17 +162,20 @@
 
 <section class="workflow-panel software-view" id="software" aria-labelledby="software-title">
       <p class="eyebrow">CONTROL STACK</p>
-      <h2 class="workflow-heading" id="software-title">DeepSeek 规划，手机端执行</h2>
-      <p class="software-lead">两层 AI 分工：上层拆步骤、盯进度；端侧根据现场执行。独立的本地反射层始终拥有停车权，不等任何模型回复。</p>
+      <h2 class="workflow-heading" id="software-title">根据车载画面，决定下一步怎么走</h2>
+      <p class="software-lead">DeepSeek 按需拆解任务，手机端多模态模型负责导航。仿真台使用 MiniCPM 或 Qwen，根据近期车载画面和任务目标提出短动作。</p>
       <ol class="software-flow">
-        <li><span>01 · 上层 / DeepSeek + nano-agent</span><h3>做计划、监督结果</h3><p>把目的地拆成可核对的路点任务，例如「过客厅通道 → 到沙发旁 → 停稳」。看进度、偏航和拦停事件；偏离时可建议暂停或重规划，不能直接驱动电机。</p></li>
-        <li><span>02 · 手机端 / 小模型 + 工具</span><h3>执行并回报</h3><p>一段段执行已验证步骤，调用前进、左转、右转、停车。后退需有独立后方净空证据；只有前摄时默认禁用。</p></li>
-        <li><span>独立保护 · 不依赖 AI</span><h3>反射拦停优先</h3><p>近障、控制链路失联或关键传感失效时锁停。上层无权解除锁停；网络中断不接新任务，端侧看门狗到时停车。</p></li>
+        <li><span>01 · 任务入口</span><h3>指定目标</h3><p>nano-agent 发起、查询或取消导航。DeepSeek 仅按需基于必要状态摘要建议路线和重规划；家庭视频不上传，云端不能下发运动指令。</p></li>
+        <li><span>02 · 手机端 / 多模态模型</span><h3>持续看，决定下一步</h3><p>每个短动作结束后，模型根据原任务和最近的车载画面提出前进、转向、等待或停车。每条决策都绑定最新有效帧。</p></li>
+        <li><span>03 · 独立保护 / 执行</span><h3>检查通过才运动</h3><p>独立安全门检查近障、帧龄、动作期限、心跳和急停。失效即撤销动作；差速控制器执行并回传车况。无后方净空证据不倒车。</p></li>
       </ol>
-      <div class="agent-example"><strong>例：去沙发旁边</strong><span>上层发布分段计划</span><span>端侧报告路点进度</span><span>遇纸箱，本地先停</span><span>上层结合回执再规划</span></div>
-      <div class="software-boundary">
-        <strong>已验证 / 待接入</strong><p>已验证本机小模型的前进、转向、到达和防撞锁停；导航仍依赖模拟定位和近距传感器。DeepSeek、nano-agent 与 Android 端、后方净空感知尚未接入。若没有已授权的视觉后端，保持当前本机仿真，不把帧发云端或降级到纯文本。</p>
+      <div class="agent-example"><strong>端侧导航闭环</strong><span>近期车载帧</span><span>模型给航点或停等</span><span>安全门批准或否决</span><span>执行反馈回到模型</span></div>
+      <div class="software-boundary" id="decision-engine">
+        <strong>仿真已接入本机多模态模型</strong><p>现有家居仿真使用模拟定位和近距传感器；下方 MiniCPM 等成绩来自单图基准，连续导航另行验收。独立仿真台已接入短窗口步进闭环；全路线导航、Android 和真车均未验收。<a href="docs/architecture/video-decision-engine.md">查看最终架构和决策协议</a></p>
       </div>
+      <section class="software-boundary" id="video-decision">
+        <strong>独立家居仿真</strong><p>同步查看房间与车载视角，切换本机视觉模型和光照，回放每帧决策。<a href="simulation.html">打开仿真台 →</a></p>
+      </section>
       <section class="vlm-review" id="vlm-benchmark" aria-labelledby="vlm-family-title">
         <p class="eyebrow">ON-DEVICE VISION / BENCHMARK</p>
         <h3 id="vlm-family-title">MiniCPM、Qwen 与派生模型对比</h3>
@@ -209,7 +212,7 @@
             <small>纸箱前停车 4/4 · 误请求移动 0</small>
             <small>1576 MB · P95 1.29 s</small></li>
         </ul>
-        <p class="vlm-verdict"><strong>2B 以内，先选 MiniCPM-V 4.7-1B 做仿真联调。</strong> 这轮 13/21，方向 5/12，继续只记录建议。Qwen3.5-2B 得分更高，但含视觉约 2.27B，不进严限组。南北阁 4.3-3B 为纯文本且约 4B，不参评。</p>
+        <p class="vlm-verdict"><strong>单图基线：MiniCPM-V 4.7-1B（2B 以内）。</strong> 这轮 13/21，方向 5/12，继续只记录建议。Qwen3.5-2B 得分更高，但含视觉约 2.27B，不进严限组。南北阁 4.3-3B 为纯文本且约 4B，不参评。</p>
         <p class="vlm-subtitle">纸箱测试是 4 张合成近障图，不是实机安全测试。延迟未在 Realme 上验证。<a href="docs/simulation/on-device-vlm-results.json" download>下载逐题结果</a> · <a href="https://huggingface.co/openbmb/MiniCPM-V-4.7-1B">MiniCPM 4.7</a> · <a href="https://huggingface.co/qvac/VisionPsy2-490M">490M 蒸馏说明</a> · <a href="#vlm-benchmark-previous">上轮对照</a></p>
       </section>
       <section class="vlm-review" id="vlm-benchmark-previous" aria-labelledby="vlm-title">
@@ -393,5 +396,6 @@
 <div id="regionNotice" class="assembly-region-note" hidden>拖动框选部件 <button type="button" id="regionCancel">取消</button></div>
 <div id="regionRectangle" class="assembly-region-box" hidden></div>
 <div id="contextMenu" class="context-menu" hidden></div>
+
 </body>
 </html>

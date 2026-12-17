@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>家居仿真 · PhoneBot</title><link rel="stylesheet" href="console/simulation.css"></head>
+<body>
+<header class="top"><a href="index.html#video-decision" aria-label="返回 PhoneBot 项目">← PhoneBot</a><span>仅本机 · 仿真环境</span></header>
+<main id="video-decision">
+  <div class="title"><h1>家居仿真</h1><p>从车载画面到下一步动作。</p></div>
+  <div class="controls">
+    <label>目的地<select id="vd-case"><optgroup label="实扫复建 · ReplicaCAD" id="vd-replica-options" disabled><option value="replica-living">客厅入口</option><option value="replica-window">窗边休息区</option></optgroup><optgroup label="原三室一厅 · 对照">
+    <option value="apt-living">客厅</option><option value="apt-bed1">主卧</option><option value="apt-bed2">次卧</option><option value="apt-bed3">第三卧室</option><option value="apt-kitchen">厨房</option><option value="apt-bath">卫生间</option></optgroup>
+    <optgroup label="原验证场景"><option value="home-sofa">前往沙发</option><option value="home-table">前往餐桌</option><option value="home-obstacle">纸箱挡路</option><option value="home-drop">车载视频中断</option></optgroup></select></label>
+    <label>视觉决策模型<select id="vd-model" disabled><option value="">连接本机服务…</option></select></label>
+    <label id="vd-light-label">光照<select id="vd-light"><option value="daylight">窗边日光</option><option value="evening">室内暖光</option></select></label>
+    <label class="check"><input type="checkbox" id="vd-execute"> 让小车执行</label>
+      </div>
+  <form id="vd-command-form" class="command-form" autocomplete="off">
+    <label for="vd-command">文字指令</label>
+    <div><input id="vd-command" maxlength="240" type="text" placeholder="例如：左转 60°、前进 30 厘米、到客厅入口停下">
+    <button id="vd-start" type="submit" disabled>预览提议</button><button id="vd-stop" type="button" disabled>停止</button><button id="vd-reconnect" type="button" hidden>重连</button></div>
+  </form>
+  <p class="status" id="vd-status" role="status">正在加载家居场景…</p>
+  <div class="views">
+    <figure><canvas id="vd-scene" width="896" height="504" aria-label="家居 3D 总览"></canvas><figcaption>房间总览 <small>拖动旋转 · 滚轮缩放</small></figcaption></figure>
+    <figure class="fpv"><canvas id="vd-camera" class="capture" width="640" height="360" aria-hidden="true"></canvas><img id="vd-image" width="640" height="360" tabindex="0" aria-describedby="vd-placement-guide" alt="等待车载画面"><figcaption id="vd-image-label">车载视角 <small>待开始</small></figcaption>
+    <div class="placement" id="vd-placement">
+      <p id="vd-placement-guide">点击车载画面，W/S 前后，A/D 转向。摆好后勾选「让小车执行」，点「开启」。</p>
+      <div class="placement-controls" aria-label="设置起点">
+        <button type="button" data-jog="forward" aria-label="前进 W">W</button>
+        <button type="button" data-jog="left" aria-label="左转 A">A</button>
+        <button type="button" data-jog="reverse" aria-label="后退 S">S</button>
+        <button type="button" data-jog="right" aria-label="右转 D">D</button>
+        <button type="button" data-jog="reset">重置起点</button>
+      </div>
+    </div></figure>
+  </div>
+  <section class="review" aria-labelledby="vd-review-title">
+    <div class="review-head"><h2 id="vd-review-title">模型输出</h2><label for="vd-seek" id="vd-seek-label">无记录</label></div>
+    <input id="vd-seek" type="range" min="0" max="0" value="0" disabled>
+    <ol id="vd-log" aria-label="每帧的模型输出"></ol>
+  </section>
+  <p class="foot" id="vd-scene-credit" hidden>当前公寓为首层公共区，保留原三室一厅测试厨房和卧室。场景：<a href="https://aihabitat.org/datasets/replica_cad/index.html">ReplicaCAD · AI Habitat</a>（CC BY 4.0；纹理转码、单层行驶碰撞）。</p>
+  <p class="foot">默认只看模型输出。<a href="docs/simulation/video-decision-loop.md">验证与复跑</a></p>
+</main>
+<script type="module" src="console/video-decision.mjs"></script>
+</body></html>

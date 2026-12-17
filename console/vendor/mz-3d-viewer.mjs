@@ -4278,3 +4278,6 @@ three/examples/jsm/libs/fflate.module.js:
   version 0.8.3
   *)
 */
+
+// Additional Three.js exports used by the PhoneBot simulation renderer.
+export { Gc as CanvasTexture, Ji as DirectionalLight, eo as HemisphereLight, Ms as SpotLight, JG as parseModel, Ne as Box3 };
